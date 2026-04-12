@@ -41,6 +41,8 @@ class CLIPEmbedding():
         self.device = device
         self.model, self.preprocess = clip.load("ViT-B/32", device=self.device)
         self.model.eval()
+        self.dim = self.model.encode_text(clip.tokenize(["Dim Embedding Check"])).shape[-1]
+        print("dim for clip embeding: ",self.dim)
 
     def encode_image_path(self, img_path):
         img = Image.open(img_path).convert('RGB')
@@ -56,6 +58,9 @@ class CLIPEmbedding():
             emb_text = self.model.encode_text(tokenized_text)
         emb_text = F.normalize(emb_text, p=2, dim=1)
         return emb_text
+
+
+
 
 
 

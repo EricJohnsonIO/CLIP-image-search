@@ -34,7 +34,10 @@ k = st.slider("Number of similar images", 1,20,5)
 
 
 # load dataset
-dataset = torchvision.datasets.STL10(root="./data", split="unlabeled", download=True)
+@st.cache_resource
+def load_dataset():
+    return torchvision.datasets.STL10(root="./data", split="unlabeled", download=True)
+dataset = load_dataset()
 
 #Display function
 def show_results(scores, indexes):

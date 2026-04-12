@@ -9,14 +9,13 @@ import os
 
 
 EMBEDDING_PATH = "./embeddings/stl10_embeddings.pt"
-EMBEDDING_DIM = 512
 def build_index(model,device):
     dataset = torchvision.datasets.STL10(root='./data', split="unlabeled", transform=model.preprocess, download=True)
     #TEST TODO
     dataset = torch.utils.data.Subset(dataset,range(1000))
     # Streamlit plays bad with multiple proccess on mac, I could decouple the UI, but its a lot of work for little gain
     loader = torch.utils.data.DataLoader(dataset, batch_size=64, shuffle=False, num_workers=0, pin_memory=False)
-    all_embeddings = torch.empty(len(dataset), EMBEDDING_DIM)
+    all_embeddings = torch.empty(len(dataset), model.dim, device=device)
     with torch.inference_mode():
         start = 0
         for images,_ in tqdm(loader, desc='Building index'):
@@ -87,12 +86,9 @@ def similarity(img_embedding, res_embeddings, k):
 
 def load_or_build_index(model,device):
     if os.path.exists(EMBEDDING_PATH):
-        print("loading cached embeddings")
         return torch.load(EMBEDDING_PATH)
     else:
-        print("building index")
         all_embeddings = build_index(model,device)
-        print("saving cached embeddings")
         torch.save(all_embeddings, EMBEDDING_PATH)
         return all_embeddings
 
