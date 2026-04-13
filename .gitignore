@@ -1,0 +1,5 @@
+/datasets/cifar-100-python/
+/datasets/stl10_binary/
+/datasets/cifar-100-python.tar.gz
+/datasets/stl10_binary.tar.gz
+/embeddings/stl10_embeddings.pt

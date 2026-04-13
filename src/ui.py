@@ -2,22 +2,34 @@
 import streamlit as st
 import torch
 import torchvision.datasets
-from PIL import Image
 
-from build_index import load_or_build_index, similarity
+import time
+from PIL import Image
+from torch.utils.data import TensorDataset
+
+from index import load_or_build_index
+from search import similarity
 
 from model import CLIPEmbedding
+
+SUBSET_MODE_SUBSET = "Use small subset of dataset and precomputed embeddings"
+SUBSET_MODE_FULL = "Download Full Dataset: 2gb then compute embedding"
+
+
+
+
 
 st.set_page_config(page_title="Image Similarity Search", layout="wide")
 
 
+use_subset = st.radio("Dataset mode:",
+                           [SUBSET_MODE_SUBSET, SUBSET_MODE_FULL]) == SUBSET_MODE_SUBSET
 
-@st.cache_resource
 def load_model_and_index():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = CLIPEmbedding(device)
-    with st.spinner("Loading embeddings..."):
-        embedding = load_or_build_index(model,device)
+    with st.spinner("Building embeddings index or downloading dataset..."):
+        embedding = load_or_build_index(model,device, use_subset)
     return model, embedding, device
 
 
@@ -34,17 +46,20 @@ k = st.slider("Number of similar images", 1,20,5)
 
 
 # load dataset
-@st.cache_resource
-def load_dataset():
-    return torchvision.datasets.STL10(root="./data", split="unlabeled", download=True)
-dataset = load_dataset()
+def load_raw_dataset():
+    if use_subset:
+        print("Using Subset")
+        return torchvision.datasets.ImageFolder(root="../assets/stl10_subset_images", transform=None)
+    print("Using full")
+    return torchvision.datasets.STL10(root="../datasets", split="unlabeled", download=True, transform=None)
+raw_dataset = load_raw_dataset()
 
 #Display function
 def show_results(scores, indexes):
     st.subheader("Similar Images")
     cols = st.columns(k)
     for i, idx in enumerate(indexes):
-        img,_ = dataset[idx]
+        img,_ = raw_dataset[idx]
         with cols[i]:
             st.image(img,caption=f"Score: {scores[i].item():.3f}",width="stretch")
 
@@ -59,10 +74,8 @@ if mode == "Image":
         st.subheader("Query image")
         st.image(image, width=300)
 
-        temp_path = "temp_query.jpg"
-        image.save(temp_path)
 
-        img_embeddings = model.encode_image_path(temp_path)
+        img_embeddings = model.encode_image(image)
 
         scores, indexes = similarity(img_embeddings, all_embeddings, k)
         show_results(scores, indexes)

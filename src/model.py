@@ -44,11 +44,11 @@ class CLIPEmbedding():
         self.dim = self.model.encode_text(clip.tokenize(["Dim Embedding Check"])).shape[-1]
         print("dim for clip embeding: ",self.dim)
 
-    def encode_image_path(self, img_path):
-        img = Image.open(img_path).convert('RGB')
-        img = self.preprocess(img).unsqueeze(0).to(self.device)
+    def encode_image(self, image):
+
+        image_x = self.preprocess(image).unsqueeze(0).to(self.device)
         with torch.inference_mode():
-            emb_image = self.model.encode_image(img)
+            emb_image = self.model.encode_image(image_x)
         emb_image = F.normalize(emb_image, p=2, dim=1)
         return emb_image
 
