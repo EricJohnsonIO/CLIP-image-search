@@ -44,13 +44,15 @@ class CLIPEmbedding():
         self.dim = self.model.encode_text(clip.tokenize(["Dim Embedding Check"])).shape[-1]
         print("dim for clip embeding: ",self.dim)
 
-    def encode_image(self, image):
-
-        image_x = self.preprocess(image).unsqueeze(0).to(self.device)
+    def encode_image_tensor(self, image_tensor):
+        image_tensor = image_tensor.to(self.device)
         with torch.inference_mode():
-            emb_image = self.model.encode_image(image_x)
-        emb_image = F.normalize(emb_image, p=2, dim=1)
-        return emb_image
+            embedding = self.model.encode_image(image_tensor)
+        return F.normalize(embedding, p=2, dim=1)
+
+    def encode_pil_image(self, image):
+        image_tensor = self.preprocess(image).unsqueeze(0).to(self.device)
+        return self.encode_image_tensor(image_tensor)
 
     def encode_text(self, text):
         tokenized_text = clip.tokenize([text]).to(self.device) # tokenize takes list of strings

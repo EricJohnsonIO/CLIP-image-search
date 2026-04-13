@@ -7,10 +7,11 @@ import time
 from PIL import Image
 from torch.utils.data import TensorDataset
 
-from index import load_or_build_index
-from search import similarity
+from src.index import load_or_build_index
+from src.search import similarity
 
-from model import CLIPEmbedding
+from src.model import CLIPEmbedding
+from config.settings import settings
 
 SUBSET_MODE_SUBSET = "Use small subset of dataset and precomputed embeddings"
 SUBSET_MODE_FULL = "Download Full Dataset: 2gb then compute embedding"
@@ -49,9 +50,9 @@ k = st.slider("Number of similar images", 1,20,5)
 def load_raw_dataset():
     if use_subset:
         print("Using Subset")
-        return torchvision.datasets.ImageFolder(root="../assets/stl10_subset_images", transform=None)
+        return torchvision.datasets.ImageFolder(root=settings.SUBSET_IMAGES_DIR, transform=None)
     print("Using full")
-    return torchvision.datasets.STL10(root="../datasets", split="unlabeled", download=True, transform=None)
+    return torchvision.datasets.STL10(root=settings.DATASET_DIR, split="unlabeled", download=True, transform=None)
 raw_dataset = load_raw_dataset()
 
 #Display function
@@ -69,13 +70,13 @@ def show_results(scores, indexes):
 if mode == "Image":
     uploaded_filed = st.file_uploader("Choose an image", type=["png","jpg","jpeg"])
     if uploaded_filed is not None:
-        image = Image.open(uploaded_filed).convert("RGB")
+        pil_image = Image.open(uploaded_filed).convert("RGB")
 
         st.subheader("Query image")
-        st.image(image, width=300)
+        st.image(pil_image, width=300)
 
 
-        img_embeddings = model.encode_image(image)
+        img_embeddings = model.encode_pil_image(pil_image)
 
         scores, indexes = similarity(img_embeddings, all_embeddings, k)
         show_results(scores, indexes)
