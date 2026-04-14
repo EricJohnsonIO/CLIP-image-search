@@ -9,11 +9,21 @@ import os
 from config.settings import settings
 
 
-#EMBEDDING_PATH = "../embeddings/stl10_embeddings.pt"
-#EMBEDDING_PATH_SUBSET = "../assets/stl10_subset_embeddings.pt"
-def build_index(model,device, dataset):
-    # Streamlit plays bad with multiple proccess on mac, I could decouple the UI, but its a lot of work for little gain
+
+def build_index(model,device: torch.device, dataset: torch.utils.data.Dataset) -> torch.Tensor:
+    """
+    Build Embeddings for entire dataset
+    :param model: model that has an encode_image_tensor method
+    :param device: Torch device
+    :param dataset: tensor dataset
+    :return: Tensor shape (N,D) containing all embeddings
+    """
+
+    # Streamlit(UI) + Mac(spawn) causes the Dataloader workers to re-run UI causing crashes
+    # Using num_workers = 0 avoids this, in a real world setup this would be an offline script
+    # but for demo purposes it's kept here for ease of use in a demo.
     loader = torch.utils.data.DataLoader(dataset, batch_size=64, shuffle=False, num_workers=0, pin_memory=False)
+
     all_embeddings = torch.empty(len(dataset), model.dim, device=device)
     with torch.inference_mode():
         start = 0
@@ -28,17 +38,20 @@ def build_index(model,device, dataset):
     return all_embeddings
 
 
-def load_or_build_index(model,device, use_subset):
+def load_or_build_index(model,device: torch.device, use_subset: bool) -> torch.Tensor:
+    """
+    Load precomputed embeddings or build them if they do not exist
+    :param model: model that has an encode_image_tensor method
+    :param device: Torch device
+    :param use_subset: boolean indicating whether to use asset subset or not
+    :return: Tensor shape (N,D) containing all embeddings
+    """
     if use_subset:
-        print("Using subset")
         return torch.load(settings.SUBSET_EMBEDDINGS)
-
     if os.path.exists(settings.DATASET_EMBEDDINGS):
-        print("exists and not using subset")
         return torch.load(settings.DATASET_EMBEDDINGS)
     else:
-        print("doesnt exists and not using subset")
-        dataset = torchvision.datasets.STL10(root='../datasets', split="unlabeled", transform=model.preprocess,
+        dataset = torchvision.datasets.STL10(root=settings.DATASET_DIR, split="unlabeled", transform=model.preprocess,
                                              download=True)
         all_embeddings = build_index(model,device,dataset)
         torch.save(all_embeddings, settings.DATASET_EMBEDDINGS)

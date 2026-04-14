@@ -13,6 +13,8 @@ class Settings:
         self.DATASET_EMBEDDINGS = self.EMBEDDINGS_DIR / "stl10_embeddings.pt"
 
         self.SUBSET_IMAGES_DIR = self.ASSETS_DIR / "stl10_subset_images"
+
+        # dataset from ImageFolder function needs a dir of class dirs, to work.
         self.SUBSET_IMAGES_DUMMY = self.SUBSET_IMAGES_DIR / "dummy_class"
 
         self.ASSETS_INDEXES = self.ASSETS_DIR / "indexes.json"

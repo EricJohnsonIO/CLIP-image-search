@@ -27,6 +27,10 @@ use_subset = st.radio("Dataset mode:",
                            [SUBSET_MODE_SUBSET, SUBSET_MODE_FULL]) == SUBSET_MODE_SUBSET
 
 def load_model_and_index():
+    """
+    Load model and embeddings once, this will get rerun on interaction
+    :return:
+    """
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = CLIPEmbedding(device)
     with st.spinner("Building embeddings index or downloading dataset..."):
@@ -46,8 +50,11 @@ k = st.slider("Number of similar images", 1,20,5)
 
 
 
-# load dataset
 def load_raw_dataset():
+    """
+    Loading raw dataset for display purposes
+    :return:
+    """
     if use_subset:
         print("Using Subset")
         return torchvision.datasets.ImageFolder(root=settings.SUBSET_IMAGES_DIR, transform=None)
