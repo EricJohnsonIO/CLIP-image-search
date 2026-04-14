@@ -51,7 +51,7 @@ This project uses a subset (~1k images) for faster iteration and prototyping
 ## Run Locally
 Install Dependencies
 ``` bash
-pip install torch torchvision streamlit ftfy regex tqdm git+https://github.com/openai/CLIP.git
+pip install torch Pillow torchvision streamlit tqdm git+https://github.com/openai/CLIP.git
 ```
 
 ``` bash
