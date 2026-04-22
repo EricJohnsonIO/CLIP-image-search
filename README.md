@@ -54,6 +54,7 @@ This project uses a subset (~1k images) for faster iteration and prototyping
 python -m venv venv
 source venv/bin/activate
 pip install torch Pillow torchvision streamlit tqdm git+https://github.com/openai/CLIP.git
+streamlit run ui.py
 ```
 #### Windows Powershell 
 ```bash
